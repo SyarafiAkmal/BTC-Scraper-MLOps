@@ -1,0 +1,41 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: bitcoin-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - bitcoin-network
+
+  # Scheduled data collector
+  data-collector:
+    build:
+      context: ./data-collection
+      dockerfile: Dockerfile
+    container_name: bitcoin-collector
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CSV_PATH=/data/btc_prices.csv
+      - TIMEZONE=Asia/Jakarta  # Your timezone
+      - RUN_ON_STARTUP=true    # Run immediately on startup
+    volumes:
+      - ./data:/data  # Mount local ./data directory
+    depends_on:
+      - redis
+    networks:
+      - bitcoin-network
+    restart: unless-stopped
+
+networks:
+  bitcoin-network:
+    driver: bridge
+
+volumes:
+  redis_data:

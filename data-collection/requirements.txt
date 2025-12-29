@@ -1,0 +1,7 @@
+# data-collection/requirements.txt
+
+redis==5.0.1
+requests==2.31.0
+pandas==2.1.4
+APScheduler==3.10.4
+pytz==2023.3
